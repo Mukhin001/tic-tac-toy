@@ -9,6 +9,7 @@ export const GameField = ({
   nextMove,
   handleCellClick,
   winnerSequence,
+  winnerSymbol,
 }) => {
   const actions = (
     <>
@@ -32,6 +33,7 @@ export const GameField = ({
           <GameCell
             key={index}
             isWinner={winnerSequence?.includes(index)}
+            disabled={!!winnerSymbol}
             onClick={() => {
               handleCellClick(index);
             }}
@@ -46,9 +48,10 @@ export const GameField = ({
   );
 };
 
-export const GameCell = ({ children, onClick, isWinner }) => {
+export const GameCell = ({ children, onClick, isWinner, disabled }) => {
   return (
     <button
+      disabled={disabled}
       onClick={onClick}
       type="button"
       className={clsx(
