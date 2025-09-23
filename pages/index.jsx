@@ -8,8 +8,8 @@ import {
 import { Header } from "../components/header";
 
 const HomePage = () => {
-  const [playersCount] = useState(4);
-  const { cells, currentMove, handleCellClick, nextMove } =
+  const [playersCount] = useState(2);
+  const { cells, currentMove, handleCellClick, nextMove, winnerSequence } =
     useGameState(playersCount);
 
   return (
@@ -28,6 +28,7 @@ const HomePage = () => {
           currentMove={currentMove}
           nextMove={nextMove}
           handleCellClick={handleCellClick}
+          winnerSequence={winnerSequence}
         />
       </main>
     </div>

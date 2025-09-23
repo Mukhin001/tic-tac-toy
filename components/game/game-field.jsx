@@ -8,6 +8,7 @@ export const GameField = ({
   currentMove,
   nextMove,
   handleCellClick,
+  winnerSequence,
 }) => {
   const actions = (
     <>
@@ -30,11 +31,14 @@ export const GameField = ({
         {cells.map((symbol, index) => (
           <GameCell
             key={index}
+            isWinner={winnerSequence?.includes(index)}
             onClick={() => {
               handleCellClick(index);
             }}
           >
-            {symbol && <GameSymbol symbol={symbol} className="w-5 h-5" />}
+            {symbol && (
+              <GameSymbol symbol={symbol} index={index} className="w-5 h-5" />
+            )}
           </GameCell>
         ))}
       </GameGrid>
@@ -42,12 +46,15 @@ export const GameField = ({
   );
 };
 
-export const GameCell = ({ children, onClick }) => {
+export const GameCell = ({ children, onClick, isWinner }) => {
   return (
     <button
       onClick={onClick}
       type="button"
-      className="border border-slate-200 flex items-center justify-center"
+      className={clsx(
+        "border border-slate-200 flex items-center justify-center",
+        isWinner && "bg-orange-600/10",
+      )}
     >
       {children}
     </button>

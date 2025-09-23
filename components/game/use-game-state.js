@@ -1,19 +1,15 @@
 import { useState } from "react";
-import { MOVE_ORDER, GAME_SYMBOLS } from "./constants";
+import { GAME_SYMBOLS } from "./constants";
+import { computerWinner, getNextMove } from "./modal";
 
-const getNextMove = (currentMove, playersCount) => {
-  const slicedMoveOrder = MOVE_ORDER.slice(0, playersCount);
-  const nextMoveIndex = slicedMoveOrder.indexOf(currentMove) + 1;
-
-  return slicedMoveOrder[nextMoveIndex] ?? slicedMoveOrder[0];
-};
 
 export const useGameState = (playersCount) => {
-     const [{ cells, currentMove }, setGameState] = useState(() => ({
-        cells: new Array(19 * 19).fill(null),
-        currentMove: GAME_SYMBOLS.cross,
-      }));
-    
+    const [{ cells, currentMove }, setGameState] = useState(() => ({
+      cells: new Array(19 * 19).fill(null),
+      currentMove: GAME_SYMBOLS.cross,
+    }));
+
+    const winnerSequence = computerWinner(cells);
     const nextMove = getNextMove(currentMove, playersCount);
 
     const handleCellClick = (index) => {
@@ -38,5 +34,6 @@ export const useGameState = (playersCount) => {
         currentMove,
         nextMove,
         handleCellClick,
+        winnerSequence,
     };
 };
