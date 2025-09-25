@@ -1,0 +1,106 @@
+import { useReducer } from "react";
+import { PLAYERS } from "./constants";
+import { computerWinner } from "./modal/computer-winner";
+import { computerWinnerSymbol } from "./modal/computer-winner-symbol";
+import {
+  GAME_STATE_ACTIONS,
+  gameStateReduser,
+  initGameState,
+} from "./modal/game-state-reduser";
+import { getNextMove } from "./modal/get-next-move";
+import { BackLink } from "./ui/back-link";
+import { GameCell } from "./ui/game-cell";
+import { GameInfo } from "./ui/game-info";
+import { GameLayout } from "./ui/game-layout";
+import { GameMoveInfo } from "./ui/game-move-info";
+import { GameOverModal } from "./ui/game-over-modal";
+import { GameTitle } from "./ui/game-title";
+import { PlayerInfo } from "./ui/player-info";
+import { computerPlayerTimer } from "./modal/computer-player-timer";
+
+const PLAYERS_COUNT = 2;
+
+export const Game = () => {
+  const [gameState, dispatch] = useReducer(
+    gameStateReduser,
+    {
+      playersCount: PLAYERS_COUNT,
+      defaultTimer: 60000,
+      currentMoveStart: Date.now(),
+    },
+    initGameState,
+  );
+
+  const winnerSequence = computerWinner(gameState.cells);
+  const nextMove = getNextMove(gameState);
+  const winnerSymbol = computerWinnerSymbol(gameState, {
+    winnerSequence,
+    nextMove,
+  });
+
+  const winnerPlayer = PLAYERS.find((player) => player.symbol === winnerSymbol);
+
+  const { cells, currentMove } = gameState;
+
+  return (
+    <>
+      <GameLayout
+        backLink={<BackLink />}
+        title={<GameTitle />}
+        gameInfo={
+          <GameInfo isRatingGame playersCount={4} timeMode={"1 мин. ход"} />
+        }
+        playersList={PLAYERS.slice(0, PLAYERS_COUNT).map((player, index) => {
+          const { timer, timerStartAt } = computerPlayerTimer(
+            gameState,
+            player.symbol,
+          );
+          return (
+            <PlayerInfo
+              key={player.id}
+              avatar={player.avatar}
+              name={player.name}
+              rating={player.rating}
+              symbol={player.symbol}
+              timer={timer}
+              timerStartAt={timerStartAt}
+              isRight={index % 2 === 1}
+            />
+          );
+        })}
+        gameMoveInfo={
+          <GameMoveInfo currentMove={currentMove} nextMove={nextMove} />
+        }
+        gameCells={cells.map((cell, index) => (
+          <GameCell
+            key={index}
+            symbol={cell}
+            isWinner={winnerSequence?.includes(index)}
+            disabled={!!winnerSymbol}
+            onClick={() => {
+              dispatch({
+                type: GAME_STATE_ACTIONS.cell_click,
+                index,
+                now: Date.now(),
+              });
+            }}
+          />
+        ))}
+      ></GameLayout>
+      <GameOverModal
+        winnerName={winnerPlayer?.name}
+        players={PLAYERS.slice(0, PLAYERS_COUNT).map((player, index) => (
+          <PlayerInfo
+            key={player.id}
+            avatar={player.avatar}
+            name={player.name}
+            rating={player.rating}
+            timer={gameState.timers[player.symbol]}
+            symbol={player.symbol}
+            isRight={index % 2 === 1}
+          />
+        ))}
+      />
+    </>
+  );
+};

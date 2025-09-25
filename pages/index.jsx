@@ -1,72 +1,34 @@
 import { useState } from "react";
-import {
-  GameField,
-  GameInfo,
-  GameTitle,
-  useGameState,
-} from "../components/game";
+import { useGameState } from "../components/game";
 import { Header } from "../components/header";
-import { GameSymbol } from "../components/game/game-symbol";
-import { UiModal } from "../components/uikit/ui-modal";
-import { UiButton } from "../components/uikit/ui-button";
+import { Game } from "../components/game-new";
 
 const HomePage = () => {
-  const [playersCount] = useState(4);
-  const {
-    cells,
-    currentMove,
-    handleCellClick,
-    nextMove,
-    winnerSequence,
-    handlePlayerTimeOver,
-    winnerSymbol,
-  } = useGameState(playersCount);
+  // const [playersCount] = useState(4);
+  // const {
+  //   cells,
+  //   currentMove,
+  //   handleCellClick,
+  //   nextMove,
+  //   winnerSequence,
+  //   handlePlayerTimeOver,
+  //   winnerSymbol,
+  // } = useGameState(playersCount);
 
   return (
-    <div className="bg-slate-400 min-h-screen">
-      <Header />
-      <main className="pt-6 mx-auto w-max">
-        <GameTitle playersCount={playersCount} />
-        <GameInfo
-          className="mt-4"
-          playersCount={playersCount}
-          currentMove={currentMove}
-          isWinner={!!winnerSymbol}
-          onPlayerTimeOver={handlePlayerTimeOver}
-        />
-        {winnerSymbol && (
-          <div className="my-4">
-            <GameSymbol symbol={winnerSymbol} />
-          </div>
-        )}
-        <UiModal
-          width="md"
-          isOpen={winnerSymbol}
-          onClose={() => console.log("close")}
-        >
-          <UiModal.UiModalHeader>Игра завершена!</UiModal.UiModalHeader>
-          <UiModal.UiModalBody></UiModal.UiModalBody>
-          <UiModal.UiModalFooter>
-            <UiButton size="md" variant="outline">
-              Вернуться
-            </UiButton>
-            <UiButton size="md" variant="primary">
-              Играть снова
-            </UiButton>
-          </UiModal.UiModalFooter>
-        </UiModal>
-        <GameField
-          className="mt-6"
-          cells={cells}
-          currentMove={currentMove}
-          nextMove={nextMove}
-          handleCellClick={handleCellClick}
-          winnerSequence={winnerSequence}
-          winnerSymbol={winnerSymbol}
-        />
-      </main>
-    </div>
+    <HomePageLayot header={<Header></Header>}>
+      <Game></Game>
+    </HomePageLayot>
   );
 };
 
 export default HomePage;
+
+const HomePageLayot = ({ header, children }) => {
+  return (
+    <div className="bg-slate-400 min-h-screen">
+      {header}
+      <main className="pt-6 mx-auto w-max">{children}</main>
+    </div>
+  );
+};
