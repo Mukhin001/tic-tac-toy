@@ -20,3 +20,22 @@ export const useNow = (interval, enabled) => {
 
   return now;
 };
+
+
+export const useInterval = (interval, enabled, callBack) => {
+   useEffect(() => {
+    if (!enabled) {
+      return;
+    }
+
+    const int = setInterval(() => {
+      console.log('interval');
+      
+      callBack(Date.now());
+    }, interval);
+
+    return () => {
+      clearInterval(int);
+    };
+  }, [interval, enabled]);
+};

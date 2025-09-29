@@ -1,4 +1,4 @@
-import { useReducer } from "react";
+import { useCallback, useMemo, useReducer } from "react";
 import { PLAYERS } from "./constants";
 import { computerWinner } from "./modal/computer-winner";
 import { computerWinnerSymbol } from "./modal/computer-winner-symbol";
@@ -17,6 +17,7 @@ import { GameOverModal } from "./ui/game-over-modal";
 import { GameTitle } from "./ui/game-title";
 import { PlayerInfo } from "./ui/player-info";
 import { computerPlayerTimer } from "./modal/computer-player-timer";
+import { useInterval } from "../lib/timers";
 
 const PLAYERS_COUNT = 2;
 
@@ -25,13 +26,29 @@ export const Game = () => {
     gameStateReduser,
     {
       playersCount: PLAYERS_COUNT,
-      defaultTimer: 60000,
+      defaultTimer: 10000,
       currentMoveStart: Date.now(),
     },
     initGameState,
   );
 
-  const winnerSequence = computerWinner(gameState.cells);
+  console.log("render");
+
+  useInterval(
+    1000,
+    !!gameState.currentMoveStart,
+    useCallback(() => {
+      dispatch({
+        type: GAME_STATE_ACTIONS.TICK,
+        now: Date.now(),
+      });
+    }, []),
+  );
+
+  const winnerSequence = useMemo(
+    () => computerWinner(gameState.cells),
+    [gameState],
+  );
   const nextMove = getNextMove(gameState);
   const winnerSymbol = computerWinnerSymbol(gameState, {
     winnerSequence,
@@ -39,6 +56,14 @@ export const Game = () => {
   });
 
   const winnerPlayer = PLAYERS.find((player) => player.symbol === winnerSymbol);
+
+  const handleCellClick = useCallback((index) => {
+    dispatch({
+      type: GAME_STATE_ACTIONS.cell_click,
+      index,
+      now: Date.now(),
+    });
+  }, []);
 
   const { cells, currentMove } = gameState;
 
@@ -74,16 +99,11 @@ export const Game = () => {
         gameCells={cells.map((cell, index) => (
           <GameCell
             key={index}
+            index={index}
             symbol={cell}
             isWinner={winnerSequence?.includes(index)}
             disabled={!!winnerSymbol}
-            onClick={() => {
-              dispatch({
-                type: GAME_STATE_ACTIONS.cell_click,
-                index,
-                now: Date.now(),
-              });
-            }}
+            onClick={handleCellClick}
           />
         ))}
       ></GameLayout>

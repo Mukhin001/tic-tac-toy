@@ -1,6 +1,7 @@
 export const computerWinner = (cells, sequenceSize = 5, fieldSize = 19) => {
   const gap = Math.floor(sequenceSize / 2);
-
+  console.log('computerWinner');
+  
   const compareElements = (indexes) => {
     let result = true;
 

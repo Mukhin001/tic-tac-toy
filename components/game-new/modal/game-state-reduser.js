@@ -3,6 +3,7 @@ import { getNextMove } from "./get-next-move";
 
 export const GAME_STATE_ACTIONS = {
   cell_click: 'cell-click',
+  TICK: 'tick',
 }; 
 
 export const initGameState = ({ playersCount, defaultTimer, currentMoveStart }) => ({
@@ -19,7 +20,6 @@ export const initGameState = ({ playersCount, defaultTimer, currentMoveStart }) 
 });
 
 export const gameStateReduser = (state, action) => {
-  console.log(action);
 
   switch(action.type) {
     case GAME_STATE_ACTIONS.cell_click: {
@@ -35,6 +35,18 @@ export const gameStateReduser = (state, action) => {
           currentMove: getNextMove(state),
           currentMoveStart: now,
           cells: updateCell(state, index),
+      };
+    }
+    case GAME_STATE_ACTIONS.TICK: {
+     const { now } = action;   
+      if(!isTimeOver(state, now)) {
+        return state;
+      }
+      return {
+        ...state,
+        timers: updateTimers(state, now),
+        currentMove: getNextMove(state),
+        currentMoveStart: now,
       };
     }
     default: {
@@ -57,3 +69,9 @@ const updateCell = (gameState, index) => {
   return gameState.cells.map((cell, i) =>
     i === index ? gameState.currentMove : cell,
 )};
+
+const isTimeOver = (gameState, now) => {
+  const timer = updateTimers(gameState, now)[gameState.currentMove];
+
+  return timer <= 0;
+};
