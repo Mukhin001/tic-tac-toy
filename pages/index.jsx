@@ -1,22 +1,17 @@
-import { useState } from "react";
-import { useGameState } from "../components/game";
 import { Header } from "../components/header";
 import { Game } from "../components/game-new";
+import { UiTextField } from "../components/uikit/ui-text-field";
 
 const HomePage = () => {
-  // const [playersCount] = useState(4);
-  // const {
-  //   cells,
-  //   currentMove,
-  //   handleCellClick,
-  //   nextMove,
-  //   winnerSequence,
-  //   handlePlayerTimeOver,
-  //   winnerSymbol,
-  // } = useGameState(playersCount);
-
   return (
     <HomePageLayot header={<Header></Header>}>
+      <UiTextField
+        label="Label"
+        placeholder="Placeholder"
+        required
+        helperText="Helper text!"
+        errorText="Error text"
+      />
       <Game></Game>
     </HomePageLayot>
   );
